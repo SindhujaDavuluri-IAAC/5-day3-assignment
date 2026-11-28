@@ -71,7 +71,7 @@ The price column is a post-clustering profile, not an input or validation target
 
 ![K selection diagnostics](figures/23_k_selection_elbow_silhouette.png)
 
-The elbow curve flattens gradually and silhouette is highest at k=2; k=4 is retained as a practical, more detailed profile, not as a uniquely optimal natural partition.
+The inertia curve has no sharp elbow, and silhouette is highest at k=2 (0.26), versus 0.22 at k=4. We retain k=4 as a deliberate higher-detail summary for comparing several property profiles. It is one practical cut through a continuum, not the numerical winner or a claim of four natural types; if separation alone were the priority, k=2 would be preferred.
 
 ### PCA and t-SNE projections
 

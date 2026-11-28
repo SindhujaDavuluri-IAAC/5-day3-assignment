@@ -33,7 +33,7 @@ These groups summarize a continuum, not a validated taxonomy. Prices are histori
 
 ![K selection diagnostics](https://huggingface.co/datasets/iaac-maai/day3-team5-melbourne-housing-clustering/resolve/main/figures/23_k_selection_elbow_silhouette.png)
 
-The inertia curve bends gradually; silhouette favors k=2 (0.26) over k=4 (0.22). We retain k=4 as a practical and interpretable summary, not a uniquely best partition.
+The inertia curve has no sharp elbow, and silhouette favors k=2 (0.26) over k=4 (0.22). We retain k=4 as a deliberate higher-detail summary for comparing several physical-property profiles. It is one practical cut through overlapping data, not the numerical winner or a claim of four natural types; if separation alone were the priority, k=2 would be preferred.
 
 ![PCA and t-SNE cluster projections](https://huggingface.co/datasets/iaac-maai/day3-team5-melbourne-housing-clustering/resolve/main/figures/24_pca_and_tsne_clusters.png)
 
