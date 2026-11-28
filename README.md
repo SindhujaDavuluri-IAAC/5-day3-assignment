@@ -1,90 +1,98 @@
-# 5-day3-assignment
-Unsupervised Learning - Breno, Diego, Sindhuja, Soumya
+# Day 3 - Melbourne housing typologies (Team 5)
 
-## Reusable clustering model
+Team members: Breno, Diego, Sindhuja and Soumya.
 
-The trained model is saved as `models/melbourne_clustering.joblib`, with training
-details in `models/melbourne_clustering.json`. It was trained on the 12,078 rows
-in `data/melbourne_house_prices_clean.csv` using the current notebook's numeric
-workflow: median imputation, standard scaling, PCA (95% variance), and four
-K-Means clusters (seed 42, 10 initializations). Six components retain 95.95% of
-the variance. This is a fresh fit using the saved clean CSV; it does not export
-an active notebook session or guarantee matching labels from older runs.
+## Use case
 
-Install the model's dependencies:
+A Melbourne home buyer, housing adviser or urban planner can use these exploratory groups to compare the physical forms and CBD accessibility represented in historical property sales. The costly mistake would be treating a cluster median as a current property valuation or purchase recommendation. The analysis is descriptive and does not estimate an individual home's market value.
+
+## Dataset
+
+We use Anthony Pino's [Melbourne Housing Market dataset on Kaggle](https://www.kaggle.com/datasets/anthonypino/melbourne-housing-market), originally scraped from publicly available Domain.com.au listings. Each row represents one historical property sale/listing record. The source contains 34,857 rows and 21 columns; the cleaned analysis data has 12,078 rows and 28 columns. The notebook downloads the original CSV through KaggleHub if it is not supplied locally.
+
+The final cluster-labelled dataset is in [`dataset/melbourne_house_prices_with_clusters.csv`](dataset/melbourne_house_prices_with_clusters.csv) and published at [Hugging Face](https://huggingface.co/datasets/iaac-maai/day3-team5-melbourne-housing-clustering). The source dataset and adapted data release use **CC BY-NC-SA 4.0**: attribution, non-commercial use and ShareAlike terms apply. See the [dataset card](dataset/README.md).
+
+## Repository structure
+
+```text
+notebook/
+  data_cleaning_and_EDA.ipynb      # source loading, cleaning and EDA
+  unsupervised_learning.ipynb      # cleaning plus clustering analysis and export
+dataset/
+  README.md                        # dataset card
+  melbourne_house_prices_clean.csv # cleaned, unlabeled analysis data
+  melbourne_house_prices_with_clusters.csv # required labeled dataset
+figures/                           # generated EDA and clustering figures
+models/
+  README.md                        # Hugging Face model card
+requirements.txt                   # pinned Python dependencies
+LICENSE                            # MIT license for repository code
+```
+
+Raw data and serialized model files are excluded from this repository. The fitted pipeline is published on Hugging Face only.
+
+## How to run
+
+From the repository root, create an environment, install the pinned packages, then run either notebook:
 
 ```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+jupyter lab
 ```
 
-Assign clusters to a CSV:
+Open `notebook/data_cleaning_and_EDA.ipynb` to reproduce cleaning and EDA. Open `notebook/unsupervised_learning.ipynb` to reproduce the full cleaning and clustering analysis. If `data/melbourne_house_prices.csv` is absent, KaggleHub downloads the source. Kaggle credentials may be needed if anonymous download is unavailable. Outputs are saved under `dataset/` and `figures/`.
 
-```powershell
-python clustering_model.py predict --input data/melbourne_house_prices_clean.csv --output cluster_predictions.csv
-```
+## Approach
 
-Input columns: `Landsize` (square metres), `Rooms`, `HouseAge` (years at sale),
-`Distance` (km to CBD), `Bathroom`, `Car`, `Price` (AUD), and `Bedroom2`.
-All eight columns must be present; blank numeric values use training medians.
-Additional columns are preserved in the output, which adds `cluster_id` and
-`cluster_label`. Labels follow the updated notebook's ordered median-profile rules:
-compact inner-city units, large premium family houses, inner-city heritage houses,
-and affordable outer-suburb houses. These names describe clusters, not validated
-market segments. The mapping is stored in the model and its metadata.
-Price **is used** in the current model, despite older notebook comments.
-Property type and coordinates are excluded. This model assigns clusters; it
-does not predict price. IDs are arbitrary and may change after retraining.
+We median-impute numeric inputs, standardize them, one-hot encode property type, reduce the prepared features with PCA retaining at least 95% of variance, then apply K-Means. Inputs are rooms, bedrooms, bathrooms, car spaces, land size, house age, distance to the CBD and property type. **Price is held out of preprocessing and clustering** and used only to describe the final groups. Latitude and longitude are also excluded from clustering; distance to the CBD captures a location measure without duplicating the map coordinates.
 
-Retrain and verify that the saved model reproduces its training assignments:
+We choose a practical four-cluster cut using elbow and sampled silhouette diagnostics, compare K-Means with Ward on the same 4,000-row sample using silhouette and ARI, and check stability over five seeds and 80% subsamples. PCA and t-SNE coordinates are retained in the released dataset for visualization.
 
-```powershell
-python clustering_model.py train
-```
+## Data quality
 
-Training also refreshes `data/melbourne_house_prices_with_clusters.csv` with the
-current model's assignments and descriptive names. Bathroom, Car, Price and
-Bedroom2 are included alongside Landsize, Rooms, HouseAge and Distance.
+The cleaning notebook reduces the source from 34,857 rows and 21 columns to 12,078 rows and 28 engineered/retained columns. Records without a reported sale price are excluded from this historical-sales analysis, and `BuildingArea` is omitted because it is too incomplete. Average column missingness falls from 13.79% in the raw source to 0.87% after cleaning. Remaining numeric gaps are median-imputed only for clustering; the cleaned table retains its source-level missing values for transparency.
 
-Only load joblib files from trusted sources. Use the pinned dependency versions
-when loading this artifact. The model, illustrated model card and cluster profiles
-are published at [Hugging Face](https://huggingface.co/SindhujaDavuluri-IAAC/melbourne-housing-pca-kmeans-clustering).
-This is a downloadable model release; no hosted prediction endpoint is provided.
+## Results
 
-## Publish to Hugging Face
+The data support four useful descriptive groups, although housing patterns overlap and form a continuum. On the fixed sample, k=4 has silhouette 0.22 (k=2: 0.26; k=3: 0.22; k=5: 0.22). Ward silhouette is 0.17 and its ARI against K-Means is 0.43 on the 4,000-sale comparison sample. Five 80% resampling runs have ARIs from 0.97 to 0.98 against the full-data reference, indicating high assignment consistency under this specific check.
 
-Team 5 organisation release:
+| Cluster | Name | Sales | Defining physical profile | Median historical price (AUD) |
+|---:|---|---:|---|---:|
+| 0 | Outer-ring older spacious houses | 4,014 | 3 rooms; 586 m2 land; age 46; 13.4 km to CBD | $791,000 |
+| 1 | Inner-ring older spacious houses | 2,143 | 3 rooms; 297 m2 land; age 107; 5.6 km to CBD | $1,269,000 |
+| 2 | Outer-ring newer spacious houses | 3,203 | 4 rooms; 634 m2 land; age 37; 12.6 km to CBD | $1,250,000 |
+| 3 | Inner-ring newer compact units | 2,718 | 2 rooms; 63 m2 land; age 32; 7.0 km to CBD | $590,000 |
 
-- [Model and illustrated model card](https://huggingface.co/iaac-maai/day3-team5-melbourne-housing-clustering)
-- [Cleaned and cluster-labelled dataset](https://huggingface.co/datasets/iaac-maai/day3-team5-melbourne-housing-clustering)
+The price column is a post-clustering profile, not an input or validation target. For the full profile and figure reading, see the [dataset card](dataset/README.md).
 
-Rebuild with `python publish_team_release.py`; upload both organisation repositories
-with `python publish_team_release.py --publish`. Cluster IDs are recomputed using
-the existing fitted model so the dataset and graphics match the released artifact.
+### k selection: elbow and silhouette
 
-The published model name is `melbourne-housing-pca-kmeans-clustering`.
-Prepare its model file, metadata, model card, prediction script and dependencies:
+![K selection diagnostics](figures/23_k_selection_elbow_silhouette.png)
 
-```powershell
-python publish_model.py
-```
+The elbow curve flattens gradually and silhouette is highest at k=2; k=4 is retained as a practical, more detailed profile, not as a uniquely optimal natural partition.
 
-Publish to your Hugging Face account (requires a token with write access):
+### PCA and t-SNE projections
 
-```powershell
-python -m pip install -r requirements-publish.txt
-hf auth login
-python publish_model.py --publish --namespace YOUR_USERNAME
-```
+![PCA and t-SNE views of the four clusters](figures/24_pca_and_tsne_clusters.png)
 
-Or publish directly from the training script:
+PCA shows broad overlap in linear projection; t-SNE shows local neighborhoods. t-SNE island spacing is not a global distance measure.
 
-```powershell
-python clustering_model.py publish --namespace YOUR_USERNAME
-```
+### Cluster sizes and post-hoc prices
 
-The repository will be `YOUR_USERNAME/melbourne-housing-pca-kmeans-clustering`.
-Add `--private` to create a private repository; existing repository visibility
-is preserved. Authentication can also use the `HF_TOKEN` environment variable.
-Without `--publish`, the script only prepares local files in `model_release/`.
-Uploads include the model, code, model card, metadata, licence, cluster summary
-and three graphics regenerated from the saved model. Training records are excluded.
+![Cluster sizes and median historical sale prices](figures/25_cluster_sizes_and_price_profile.png)
+
+Price differences are descriptive only. They do not validate the groups because price was intentionally excluded from clustering.
+
+## Limitations
+
+The records are historical, scraped sales/listings and do not represent current market prices. Missing numerical values are median-imputed; this can blur "unknown" with typical values, especially for land size. Standardization and PCA affect Euclidean distances. K-Means favors compact, roughly spherical clusters, Ward is only evaluated on a subset, and no external ground-truth labels exist. The stability check assesses seed/subsample consistency rather than real-world validity. t-SNE is a visualization aid with stochastic, local geometry. Cluster names summarize median patterns and should not be used as official dwelling categories or investment advice.
+
+## AI usage disclosure
+
+Generative AI assisted with code and documentation editing, explanations and comments. The team reviewed the analysis and is responsible for the data processing, figures and interpretation. No AI-generated description is presented as a verified property fact.
+
+## Licence
+
+Repository code is licensed under MIT (see [`LICENSE`](LICENSE)). The source data and adapted cluster-labelled dataset are released under CC BY-NC-SA 4.0, matching the Kaggle source's ShareAlike licence. The Hugging Face model card documents the model artifact's data-derived licence and intended use.
