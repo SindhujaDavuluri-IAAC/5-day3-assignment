@@ -32,7 +32,7 @@ Use for classroom analysis, exploratory comparison of dwelling/property profiles
 - **Library versions:** scikit-learn 1.4.2, pandas 2.2.2, NumPy 1.26.4, joblib 1.4.2.
 - **Cluster IDs:** arbitrary and may change after retraining. The corresponding dataset provides physical-profile names and the PCA/t-SNE visualization coordinates.
 
-At k=4, sampled silhouette is 0.22. Ward has silhouette 0.17 and ARI 0.43 against K-Means on a common 4,000-row sample. Five 80% subsamples have ARI 0.97-0.98 against full-data assignments. These are internal diagnostics, not external evidence that the clusters are correct or useful for an individual property.
+At k=4, sampled silhouette is 0.22; k=2 scores 0.26, and the inertia curve has no sharp elbow. We retain k=4 as a deliberate higher-detail descriptive cut, not as the numerical winner or a claim of four natural groups. If separation alone were the priority, k=2 would be preferred. Ward has silhouette 0.17 and ARI 0.43 against K-Means on a common 4,000-row sample. Five 80% subsamples have ARI 0.97-0.98 against full-data assignments; this supports repeatability at k=4, not its superiority over other k values.
 
 ## Reproducibility
 
