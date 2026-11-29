@@ -10,7 +10,7 @@ A Melbourne home buyer, housing adviser or urban planner can use these explorato
 
 We use Anthony Pino's [Melbourne Housing Market dataset on Kaggle](https://www.kaggle.com/datasets/anthonypino/melbourne-housing-market), originally scraped from publicly available Domain.com.au listings. Each row represents one historical property sale/listing record. The source contains 34,857 rows and 21 columns; the cleaned analysis data has 12,078 rows and 28 columns. The notebook downloads the original CSV through KaggleHub if it is not supplied locally.
 
-The final cluster-labelled dataset is in [`dataset/melbourne_house_prices_with_clusters.csv`](dataset/melbourne_house_prices_with_clusters.csv) and published at [Hugging Face](https://huggingface.co/datasets/iaac-maai/day3-team5-melbourne-housing-clustering). The source dataset and adapted data release use **CC BY-NC-SA 4.0**: attribution, non-commercial use and ShareAlike terms apply. See the [dataset card](dataset/README.md).
+The final cluster-labelled dataset is published at [Hugging Face](https://huggingface.co/datasets/iaac-maai/day3-team5-melbourne-housing-clustering). Notebook CSV outputs are generated locally under `dataset/` and ignored by GitHub to keep the repository lightweight. The source dataset and adapted data release use **CC BY-NC-SA 4.0**: attribution, non-commercial use and ShareAlike terms apply. See the [dataset card](dataset/README.md).
 
 ## Repository structure
 
@@ -19,9 +19,7 @@ notebook/
   data_cleaning_and_EDA.ipynb      # source loading, cleaning and EDA
   unsupervised_learning.ipynb      # cleaning plus clustering analysis and export
 dataset/
-  README.md                        # dataset card
-  melbourne_house_prices_clean.csv # cleaned, unlabeled analysis data
-  melbourne_house_prices_with_clusters.csv # required labeled dataset
+  README.md                        # dataset card; CSVs are published on Hugging Face
 figures/                           # generated EDA and clustering figures
 models/
   README.md                        # Hugging Face model card

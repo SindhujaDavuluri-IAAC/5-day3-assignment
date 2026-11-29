@@ -12,3 +12,6 @@ __pycache__/
 
 # Model binaries are stored in Hugging Face, not the course repository
 *.joblib
+
+# Data artifacts are hosted on Hugging Face, not committed to GitHub
+dataset/*.csv
